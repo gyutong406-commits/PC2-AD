@@ -28,6 +28,17 @@ See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) and the code-level Chinese wa
 
 The exact contracts are in [`docs/DATA_CONTRACT.md`](docs/DATA_CONTRACT.md), [`docs/OUTPUT_CONTRACT.md`](docs/OUTPUT_CONTRACT.md), and [`docs/EXPERIMENT_PROTOCOL.md`](docs/EXPERIMENT_PROTOCOL.md).
 
+## External resources
+
+The original datasets and third-party downstream anomaly detectors are not
+redistributed in this repository. Please obtain them from their official
+sources and comply with their respective licenses and terms of use.
+
+All PC²-AD model assets can be reproduced using the provided training scripts
+and configurations. The generated `test_input` and `test_output` point clouds
+can be evaluated with the same downstream detector settings for a fair
+comparison.
+
 ## Repository layout
 
 ```text
