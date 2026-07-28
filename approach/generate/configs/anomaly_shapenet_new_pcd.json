@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "dataset_id": "anomaly_shapenet_new_pcd",
+  "runtime_config": "approach/generate/configs/runtime.json",
+  "strict_isolation": true,
+  "plan": {
+    "path": "data/plans/anomaly_shapenet_new_pcd_plan.csv",
+    "expected_dataset": "anomaly_shapenet",
+    "expected_subset": "new_pcd",
+    "expected_rows": 411,
+    "expected_generation_rounds": 1
+  },
+  "resources": {
+    "candidate_checkpoint": {
+      "path": "training_artifacts/anomaly_shapenet_new_pcd/candidate_generator/selected/best.pth",
+      "sha256": "e76fc01ac744158267812154b408a5c1b42ffe27eb6f81ba465c32886baef4bd"
+    },
+    "normality_checkpoint": {
+      "path": "checkpoints_retrained/anomaly_shapenet_new_pcd/contrastive_msc/formal_seed42_20260717_022201/checkpoints/best.pth",
+      "sha256": "5f7aa17ed4c1478e18facaaa30babf2766096fcda6909ab6116dc3bb981f5922"
+    },
+    "feature_bank_root": "checkpoints_retrained/anomaly_shapenet_new_pcd/feature_bank/formal_seed42_20260717_142915",
+    "feature_bank_directory": "checkpoints_retrained/anomaly_shapenet_new_pcd/feature_bank/formal_seed42_20260717_142915/feature_banks",
+    "feature_bank_metadata": "checkpoints_retrained/anomaly_shapenet_new_pcd/feature_bank/formal_seed42_20260717_142915/feature_banks/bank_all_meta.csv",
+    "thresholds": "checkpoints_retrained/anomaly_shapenet_new_pcd/feature_bank/formal_seed42_20260717_142915/distance_statistics/classwise_thresholds.json",
+    "distance_summary": "checkpoints_retrained/anomaly_shapenet_new_pcd/feature_bank/formal_seed42_20260717_142915/distance_statistics/distance_summary.csv"
+  },
+  "workspace": {
+    "root": "results/generation/anomaly_shapenet_new_pcd",
+    "queue_db": "results/generation/anomaly_shapenet_new_pcd/scheduler/tasks.sqlite",
+    "cache_root": "results/generation/anomaly_shapenet_new_pcd/cache",
+    "log_root": "results/generation/anomaly_shapenet_new_pcd/logs",
+    "summary_root": "results/generation/anomaly_shapenet_new_pcd/summary"
+  }
+}

@@ -1,0 +1,97 @@
+{
+  "anomaly_shapenet_subsets": {
+    "allowed_differences": [
+      "data_root",
+      "class_list",
+      "initialization_checkpoint",
+      "output_directory"
+    ],
+    "shared_candidate_training_code": true,
+    "shared_contrastive_msc_code": true,
+    "shared_contrastive_pretraining_code": true,
+    "shared_data_code": true,
+    "shared_feature_bank_code": true
+  },
+  "candidate_data": {
+    "canonical_reference": "anomaly_shapenet_method",
+    "dataset_adapters_may_only_define": [
+      "data_root",
+      "class_list",
+      "sample_discovery",
+      "output_directory"
+    ],
+    "dataset_specific_algorithm_branches": false,
+    "input_key": "candidate_1024",
+    "single_shared_implementation": true,
+    "target_key": "gt_1024"
+  },
+  "candidate_generator": {
+    "canonical_reference": "anomaly_shapenet_method",
+    "dataset_specific_algorithm_branches": false,
+    "forward_process_identical_for_all_datasets": true,
+    "freeze_strategy_identical_for_all_datasets": true,
+    "freeze_strategy_source": "anomaly_shapenet_reference_trainer",
+    "input_key": "candidate_1024",
+    "loss": "get_p2p_loss",
+    "loss_identical_for_all_datasets": true,
+    "midpoint_interpolation_inside_trainer": false,
+    "model": "P2PNet",
+    "single_shared_implementation": true,
+    "target_key": "gt_1024"
+  },
+  "contrastive_normality": {
+    "components": [
+      "PointNetEncoder",
+      "ProjectionHead",
+      "InfoNCE",
+      "classwise_center",
+      "mean_shifted_contrastive_learning"
+    ],
+    "dataset_specific_algorithm_branches": false,
+    "single_shared_implementation": true
+  },
+  "datasets": [
+    "anomaly_shapenet_pcd",
+    "anomaly_shapenet_new_pcd",
+    "real3d_ad"
+  ],
+  "entrypoints": {
+    "dataset_selection": "configuration_only",
+    "policy": "one_shared_entrypoint_per_stage",
+    "stages": [
+      "build_candidate_data",
+      "train_candidate_generator",
+      "build_normality_data",
+      "train_contrastive_pretrain",
+      "train_contrastive_msc",
+      "build_feature_bank"
+    ]
+  },
+  "execution": {
+    "automatic_mode_selection_from_gpu_count": true,
+    "distributed_data_parallel_supported": true,
+    "single_gpu_supported": true,
+    "single_shared_codebase": true
+  },
+  "feature_bank": {
+    "components": [
+      "Feature_Bank",
+      "cosine_knn_distance",
+      "percentile_threshold",
+      "metadata",
+      "audit"
+    ],
+    "dataset_specific_algorithm_branches": false,
+    "single_shared_implementation": true
+  },
+  "locked_at": "2026-07-15T11:49:31.566026+08:00",
+  "safety": {
+    "existing_checkpoint_directory_read_only": true,
+    "formal_data_read_only": true,
+    "historical_public_runtime_names_forbidden": true,
+    "old_project_runtime_dependencies_forbidden": true,
+    "retrained_output_root": "checkpoints_retrained/<dataset>/<stage>/<run_id>"
+  },
+  "schema_version": 1,
+  "status": "LOCKED_BY_USER"
+}

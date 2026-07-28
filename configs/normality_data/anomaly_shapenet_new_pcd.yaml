@@ -1,0 +1,25 @@
+schema_version: 1
+
+dataset:
+  name: anomaly_shapenet_new_pcd
+
+source:
+  mode: normal_clouds
+  dataset_config: configs/train/anomaly_shapenet_new_pcd.yaml
+
+candidate:
+  checkpoint: training_artifacts/anomaly_shapenet_new_pcd/candidate_generator/selected/best.pth
+  sha256: e76fc01ac744158267812154b408a5c1b42ffe27eb6f81ba465c32886baef4bd
+
+processing:
+  upsampling_rate: 4
+  patch_points: 1024
+  patch_rate: 3
+  validation_ratio: 0.2
+  seed: 42
+
+output:
+  root: training_artifacts/anomaly_shapenet_new_pcd/normality_data
+
+execution:
+  gpus: [0, 1, 2, 3, 4]

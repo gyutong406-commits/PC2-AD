@@ -1,0 +1,121 @@
+__pycache__/
+*.py[cod]
+*.so
+*.o
+*.a
+*.egg-info/
+.pytest_cache/
+.vscode/
+.idea/
+
+data/**/*
+!data/README.md
+!data/**/.gitkeep
+
+checkpoints/**/*
+!checkpoints/README.md
+!checkpoints/ASSET_REGISTRY.csv
+!checkpoints/**/.gitkeep
+
+results/**/*
+!results/manifests/
+!results/manifests/RUN_REGISTRY.csv
+!results/**/.gitkeep
+
+*.pth
+*.pth.tar
+*.pt
+*.ckpt
+*.pkl
+*.pickle
+*.npy
+*.npz
+*.h5
+*.hdf5
+*.pcd
+*.log
+*.out
+*.err
+
+!checkpoints/manifest.csv
+!checkpoints/sha256.txt
+!checkpoints/artifact_mapping.md
+!checkpoints/missing_artifacts.md
+
+# BEGIN PC2-AD FORMAL GENERATED DATA
+/data/anomaly_shapenet/
+/data/real3d_ad/
+# END PC2-AD FORMAL GENERATED DATA
+
+# BEGIN PC2-AD AUDIT SUMMARIES
+!data/audits/
+data/audits/*
+!data/audits/anomaly_shapenet_order_audit_summary.txt
+!data/audits/anomaly_shapenet_order_audit_summary.json
+!data/audits/real3d_ad_reaudit_summary.txt
+!data/audits/real3d_ad_reaudit_summary.json
+# END PC2-AD AUDIT SUMMARIES
+
+# Local source-provenance copies; not part of the public repository.
+/docs/source_provenance/private_sources/
+
+# BEGIN PC2-AD LOCAL TRAINING WORKSPACE
+/training_artifacts/
+/checkpoints_retrained/
+/approach/train/contrastive_normality/.smoke_*.yaml
+/approach/train/contrastive_normality/.smoke_outputs/
+/approach/data_preparation/normality_training/.unified_build_staging/
+# END PC2-AD LOCAL TRAINING WORKSPACE
+
+# Local migration evidence and editor-time backups; never publish.
+**/_migration_snapshot/
+**/_pre_edit_backup/
+*.bak_*
+*.before_*
+*.backup_*
+*.before-*
+
+# Local parameter-sensitivity controllers and generated experiment views.
+results/sensitivity/**/LATEST_RUN_ID.txt
+/downstream/reg2inv/vendor/reg2inv_core/build/
+/.documentation_backup/
+/public_release_audit.txt
+environments/environment_audit/
+environments/*/verify_current_env.txt
+environments/*/requirements.raw.txt
+environments/*/install_script_check.txt
+environments/*/environment_yml_check.txt
+environments/requirements_risk_audit.txt
+environments/public_environment_file_audit.txt
+
+# Local files excluded from the public release
+/PC2AD_group674_clean_final.pyz
+/upload_*.txt
+/reset_group674_clean_rebuild_v3.py
+/verify_group674_controller_runtime.py
+**/.ninja_deps
+**/.ninja_log
+**/build.ninja
+/configs/experiments/group67/
+/configs/experiments/group674/
+/configs/experiments/group674_chair0_smoke/
+/scripts/sensitivity/group67/
+/scripts/sensitivity/group674/
+/scripts/sensitivity/group674_chair0_smoke/
+/downstream/btf_fpfh/
+/downstream/m3dm/
+/downstream/reg3dad/
+/_audit_logs/
+/downstream/
+
+# Local parameter-sensitivity and ablation experiments; never publish.
+**/*sensitivity*
+**/*SENSITIVITY*
+**/*ablation*
+**/*ABLATION*
+**/*ablate*
+**/*ABLATE*
+/environments/MC3D-AD/
+/environments/real3dad_bench/
+/environments/reg2inv/
+/docs/REPOSITORY_CLEANUP_ZH.md

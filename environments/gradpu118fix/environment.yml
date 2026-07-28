@@ -1,0 +1,21 @@
+name: gradpu118fix
+channels:
+  - pytorch
+  - nvidia
+  - conda-forge
+  - defaults
+dependencies:
+  - python=3.8.20
+  - pip=24.2
+  - pytorch=2.0.1
+  - torchvision=0.15.2
+  - torchaudio=2.0.2
+  - pytorch-cuda=11.8
+  - cuda-toolkit=11.8
+  - cuda-nvcc=11.8
+  - gcc_linux-64=11
+  - gxx_linux-64=11
+  - cmake
+  - ninja
+  - lit
+  - libxcrypt

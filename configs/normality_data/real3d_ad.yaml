@@ -1,0 +1,43 @@
+schema_version: 1
+dataset:
+  name: real3d_ad
+source:
+  mode: prebuilt_sparse_patches
+  train_h5: training_artifacts/real3d_ad/normality_source/train_candidate_patches.h5
+  train_sha256: 6edd55a19589dd0e69b4fb96a726c88853d7b3f08b6b47eb23bf6fa510f40ffc
+  validation_h5: training_artifacts/real3d_ad/normality_source/validation_candidate_patches.h5
+  validation_sha256: e8598e2bf810da566d0633b427e541c6a0a5c8b672963e999680ad5cd0d06c77
+  template_split_csv: training_artifacts/real3d_ad/normality_source/template_split.csv
+  template_split_sha256: 996550785af0d2136c971f639fb954f4446f7a14174270b3cc1c095b3a5d14d9
+  classes:
+  - airplane
+  - candybar
+  - car
+  - chicken
+  - diamond
+  - duck
+  - fish
+  - gemstone
+  - seahorse
+  - shell
+  - starfish
+  - toffees
+candidate:
+  checkpoint: training_artifacts/real3d_ad/candidate_generator/selected/best.pth
+  sha256: 16733f963f6240ecfdeeafbc341e09ea179a788dcfedefccff99a55481da4a1d
+processing:
+  upsampling_rate: 4
+  patch_points: 1024
+  patch_rate: 3
+  validation_ratio: 0.2
+  seed: 42
+  inference_batch_size: 256
+output:
+  root: training_artifacts/real3d_ad/normality_data
+execution:
+  gpus:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4

@@ -1,0 +1,9 @@
+real3dad_checked_samples=1206
+real3dad_audit_pass_count=1206
+real3dad_audit_failure_count=0
+real3dad_alignment_target_mismatch_count=0
+real3dad_expected_rounds_mismatch_count=0
+real3dad_input_target_mismatch_count=0
+real3dad_coordinate_mismatch_count=0
+real3dad_gt_mismatch_count=0
+real3dad_metadata_mismatch_count=0

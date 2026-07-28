@@ -1,0 +1,51 @@
+schema_version: 1
+dataset:
+  name: custom_dataset
+  family: custom
+  subset: full
+  classes: []
+stages:
+  normality_data:
+    implementation: shared
+    patch_key: patch_1024
+    class_key: class_name
+    patch_points: 1024
+    train_h5: /absolute/path/to/train_normality_patches.h5
+    validation_h5: /absolute/path/to/validation_normality_patches.h5
+    require_normalized: false
+    expected_normalize_mode: ''
+    output_root: training_artifacts/custom_dataset/normality_data
+  contrastive_pretrain:
+    implementation: shared
+    encoder: PointNetEncoder
+    projection_head: ProjectionHead
+    encoder_dimension: 512
+    projection_dimension: 128
+    loss: symmetric_infonce
+    temperature: 0.25
+    batch_size: 64
+    epochs: 60
+    optimizer: sgd
+    learning_rate: 0.001
+    weight_decay: 5.0e-05
+    momentum: 0.0
+    scheduler: none
+    save_each_epoch: true
+    msc_initialization_epoch: 50
+    seed: 42
+    output_root: checkpoints_retrained/custom_dataset/contrastive_pretrain
+    data_residency: gpu_full_dataset_replica
+    validation_data_residency: gpu_primary_full_dataset
+    cpu_to_gpu_transfer_policy: once_before_training
+    gpu_augmentation: true
+    shuffle_policy: rank0_gpu_permutation_broadcast
+execution:
+  mode: auto
+  gpus: []
+  distributed_backend: nccl
+  require_explicit_gpus: true
+
+safety:
+  allow_formal_data_write: false
+  allow_frozen_checkpoint_write: false
+  allow_existing_output_overwrite: false

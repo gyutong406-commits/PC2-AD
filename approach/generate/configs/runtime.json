@@ -1,0 +1,69 @@
+{
+  "profile": "formal_gpu_runtime",
+  "seed": 42,
+  "physical_gpus": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "workers_per_gpu": 1,
+  "cpu_affinity": [
+    "0-5,48-53",
+    "6-11,54-59",
+    "12-17,60-65",
+    "18-23,66-71",
+    "24-29,72-77"
+  ],
+  "candidate_generation": {
+    "fps_block_size": 4096,
+    "fps_batch_blocks": 16,
+    "morton_bits": 10,
+    "patch_batch_size": 512,
+    "knn_jobs": 6,
+    "knn_query_chunk_size": 1024,
+    "gradpu_dataset": "pu1k"
+  },
+  "geometry": {
+    "backend": "stateful",
+    "near_alpha": 0.3,
+    "far_alpha": 2.5,
+    "dedup_alpha": 0.3,
+    "region_voxel_alpha": 4.0,
+    "refill_near_alpha": 0.15,
+    "refill_far_alpha": 3.0
+  },
+  "normality": {
+    "knn_jobs": 6,
+    "query_chunk_size": 4096,
+    "batch_size": 512,
+    "double_buffer": true,
+    "knn_k": 2,
+    "patch_size": 1024
+  },
+  "replacement": {
+    "backend": "torch_gpu",
+    "anchor_chunk_size": 131072,
+    "min_rank_gap_improve": 1,
+    "max_swap_count_per_sample": -1,
+    "safe_candidate_anchor_d_gap": 0.025,
+    "max_candidate_anchor_d_gap": 0.03,
+    "strong_min_rank_gap_improve": 5000,
+    "strong_min_rank_gap_ratio": 0.5,
+    "max_candidate_rank_gap_ratio": 0.5
+  },
+  "progress_mode": "plain",
+  "scheduler": {
+    "min_free_before_load_mib": 20000,
+    "min_free_before_task_mib": 18000,
+    "poll_seconds": 15,
+    "heartbeat_seconds": 30,
+    "stale_minutes": 20,
+    "restart_delay_seconds": 20,
+    "max_retries": 3
+  },
+  "verification": {
+    "atol": 1e-05
+  }
+}

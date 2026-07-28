@@ -1,0 +1,26 @@
+{
+  "alignment_target_mismatch_count": 0,
+  "checked_samples": 1206,
+  "class_count": 12,
+  "class_sample_counts": {
+    "airplane": 100,
+    "candybar": 100,
+    "car": 100,
+    "chicken": 106,
+    "diamond": 100,
+    "duck": 100,
+    "fish": 100,
+    "gemstone": 100,
+    "seahorse": 100,
+    "shell": 100,
+    "starfish": 100,
+    "toffees": 100
+  },
+  "coordinate_mismatch_count": 0,
+  "expected_rounds_mismatch_count": 0,
+  "failure_count": 0,
+  "gt_mismatch_count": 0,
+  "input_target_mismatch_count": 0,
+  "metadata_mismatch_count": 0,
+  "pass_count": 1206
+}

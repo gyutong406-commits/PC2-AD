@@ -1,0 +1,173 @@
+schema_version: 1
+dataset:
+  name: anomaly_shapenet_new_pcd
+  family: anomaly_shapenet
+  subset: new_pcd
+  root: data/anomaly_shapenet/new_pcd
+  classes:
+  - cabinet0
+  - cap1
+  - cap2
+  - chair0
+  - cup2
+  - desk0
+  - knife0
+  - knife1
+  - microphone1
+  - screen0
+  - vase10
+  - vase6
+  expected_train_files:
+    cabinet0: 4
+    cap1: 4
+    cap2: 4
+    chair0: 4
+    cup2: 4
+    desk0: 4
+    knife0: 4
+    knife1: 4
+    microphone1: 4
+    screen0: 4
+    vase10: 4
+    vase6: 4
+  formal_data_read_only: true
+stages:
+  candidate_data:
+    implementation: shared
+    input_key: candidate_1024
+    target_key: gt_1024
+    points: 1024
+    validation_ratio: 0.2
+    seed: 42
+    overwrite: false
+    output_root: training_artifacts/anomaly_shapenet_new_pcd/candidate_data
+  candidate_generator:
+    implementation: shared
+    model: P2PNet
+    input_key: candidate_1024
+    target_key: gt_1024
+    loss: get_p2p_loss
+    trainable_scope: all
+    midpoint_interpolation_in_trainer: false
+    batch_size: 8
+    learning_rate: 1.0e-05
+    epochs: 90
+    save_interval: 10
+    num_workers: 0
+    optimizer: adam
+    weight_decay: 0.0
+    learning_rate_decay_step: 20
+    learning_rate_decay_factor: 0.5
+    local_sigma: 0.02
+    seed: 42
+    initialization_checkpoint: checkpoints/candidate_generator/pretrained/gradpu_pu1k_epoch_0060.pth
+    output_root: training_artifacts/anomaly_shapenet_new_pcd/candidate_generator
+    validation_batch_size: 32
+    selection_metric: validation_loss
+    selection_mode: min
+    early_stopping: false
+    data_residency: gpu_full_dataset_replica
+    gpu_augmentation: true
+    augmentation_scale_low: 0.8
+    augmentation_scale_high: 1.2
+    use_amp: true
+    amp_dtype: float16
+    use_tf32: true
+    ddp_static_graph: true
+    gradient_as_bucket_view: true
+    optimizer_backend: auto_fused_foreach
+    batch_size_selection: benchmark_before_formal
+    batch_size_candidates:
+    - 8
+    - 16
+    - 32
+    - 64
+    - 128
+    normalization_in_trainer: false
+    source_sparse_points: 256
+    candidate_points: 1024
+    up_rate: 4
+    use_random_input: false
+    truncate_distance: false
+    sample_policy: exact_once_no_padding
+    global_shuffle: rank0_gpu_permutation_broadcast
+    distributed_loss_weighting: exact_global_sample_mean
+  normality_data:
+    implementation: shared
+    patch_key: patch_1024
+    patch_points: 1024
+    validation_ratio: 0.2
+    seed: 42
+    overwrite: false
+    output_root: training_artifacts/anomaly_shapenet_new_pcd/normality_data
+  contrastive_pretrain:
+    implementation: shared
+    encoder: PointNetEncoder
+    projection_head: ProjectionHead
+    encoder_dimension: 512
+    projection_dimension: 128
+    loss: symmetric_infonce
+    temperature: 0.25
+    batch_size: 64
+    epochs: 60
+    optimizer: sgd
+    learning_rate: 0.001
+    weight_decay: 5.0e-05
+    momentum: 0.0
+    scheduler: none
+    save_each_epoch: true
+    msc_initialization_epoch: 50
+    seed: 42
+    output_root: checkpoints_retrained/anomaly_shapenet_new_pcd/contrastive_pretrain
+    data_residency: gpu_full_dataset_replica
+    validation_data_residency: gpu_primary_full_dataset
+    cpu_to_gpu_transfer_policy: once_before_training
+    gpu_augmentation: true
+    shuffle_policy: rank0_gpu_permutation_broadcast
+  contrastive_msc:
+    implementation: shared
+    initialization_stage: contrastive_pretrain
+    initialization_checkpoint: epoch_0050.pth
+    feature_space: normalized_projection
+    center_scope: classwise
+    center_normalization: false
+    loss: mean_shifted_contrastive
+    temperature: 0.25
+    batch_size: 64
+    epochs: 50
+    optimizer: sgd
+    learning_rate: 0.001
+    weight_decay: 5.0e-05
+    momentum: 0.0
+    scheduler:
+      name: plateau
+      patience: 2
+      factor: 0.5
+      minimum_learning_rate: 1.0e-06
+    seed: 42
+    output_root: checkpoints_retrained/anomaly_shapenet_new_pcd/contrastive_msc
+  feature_bank:
+    implementation: shared
+    feature_space: normalized_projection
+    feature_dimension: 128
+    distance: cosine
+    nearest_neighbors: 2
+    exclude_self_for_train: true
+    threshold_percentile: 95.0
+    build_centers: true
+    build_feature_banks: true
+    build_distance_statistics: true
+    build_thresholds: true
+    build_metadata: true
+    seed: 42
+    output_root: checkpoints_retrained/anomaly_shapenet_new_pcd/feature_bank
+execution:
+  mode: auto
+  gpus: []
+  distributed_backend: nccl
+  require_explicit_gpus: true
+
+safety:
+  allow_formal_data_write: false
+  allow_frozen_checkpoint_write: false
+  allow_existing_output_overwrite: false

@@ -1,0 +1,25 @@
+project:
+  method_name: "PC²-AD"
+  repository_name: "PC2-AD"
+
+datasets:
+  - anomaly_shapenet_pcd
+  - anomaly_shapenet_new_pcd
+  - real3d_ad
+
+downstream_detectors:
+  - reg2inv
+  - mc3dad
+  - fpfh
+
+evaluation:
+  object_level_uses_all_output_points: true
+  point_level_uses_input_points_only: true
+  ground_truth_is_model_input: false
+
+real3d_ad:
+  input_policy: per_sample_original_quarter
+  output_policy: per_sample_original_count
+  generation_rounds: 1
+  intermediate_resolutions: false
+  align_to_training_mean: false
