@@ -1,6 +1,13 @@
 # Checkpoints
 
-This directory contains the verified model weights, class centers, Feature Banks, and distance statistics used by PC²-AD.
+This Git repository includes checkpoint metadata and the asset registry.
+Model binaries are distributed separately in `checkpoints.tar.gz`,
+available through the download link in the
+[main README](../README.md#external-resources).
+
+The directory structure below describes the released checkpoint
+archive. Model assets should be placed under `checkpoints/` in the
+local repository.
 
 ## Contents
 
