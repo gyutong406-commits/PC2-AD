@@ -287,7 +287,7 @@ Object-level inference uses all `test_output` points. Point-level metrics use on
 
 ## Release hygiene
 
-Do not publish machine-specific build products, `__pycache__`, smoke outputs, training workspaces, result workspaces, migration backups, or ABI-specific compiled extensions. Do not run destructive cleanup commands on a dirty worktree. Follow [`docs/REPOSITORY_CLEANUP_ZH.md`](docs/REPOSITORY_CLEANUP_ZH.md) and the release audit.
+Do not publish machine-specific build products, `__pycache__`, smoke outputs, training workspaces, result workspaces, migration backups, or ABI-specific compiled extensions. Do not run destructive cleanup commands on a dirty worktree. Follow [`docs/RELEASE_CHECKLIST.md`](docs/RELEASE_CHECKLIST.md) and the release audit.
 
 Every redistributed vendor tree must include confirmed upstream license evidence. See [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
 
