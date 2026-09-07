@@ -30,14 +30,25 @@ The exact contracts are in [`docs/DATA_CONTRACT.md`](docs/DATA_CONTRACT.md), [`d
 
 ## External resources
 
-The original datasets and third-party downstream anomaly detectors are not
-redistributed in this repository. Please obtain them from their official
-sources and comply with their respective licenses and terms of use.
+The original datasets and third-party downstream anomaly detectors are
+not included in this Git repository. Please obtain them from their
+official sources and comply with their respective licenses and terms
+of use.
 
-All PC²-AD model assets can be reproduced using the provided training scripts
-and configurations. The generated `test_input` and `test_output` point clouds
-can be evaluated with the same downstream detector settings for a fair
-comparison.
+The released PC²-AD checkpoints and frozen training/evaluation data
+are available from [Google Drive](https://drive.google.com/drive/folders/1fdvB8n-HRUmFvGrtzsH3YNN8c64ZgkGk?usp=sharing).
+
+- `checkpoints.tar.gz` contains the pretrained and adapted distance
+  estimators, contrastive learning checkpoints, category-specific
+  feature centers, normal feature banks, distance statistics,
+  and normality thresholds.
+- `data.tar.gz` contains normal training point clouds, low-resolution
+  test inputs, resolution-compensated outputs, projected ground-truth
+  labels, FPS indices, and point provenance information.
+
+See Section S1 of the supplementary material for details of the
+released files. The expected local directories are `checkpoints/`
+and `data/` under the repository root.
 
 ## Repository layout
 
