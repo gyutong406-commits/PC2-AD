@@ -2,236 +2,114 @@
 
 Official implementation of **PC²-AD: Point Cloud Resolution Compensation for 3D Anomaly Detection under Sampling-Resolution Mismatch**.
 
-PC²-AD is an input-level point cloud resolution compensation framework designed to mitigate train–test sampling-resolution mismatch in 3D anomaly detection. It compensates sparse test point clouds using normal training data from the target domain while fully preserving the original observations.
-
-The compensated point clouds can be directly processed by existing 3D anomaly detectors without modifying their architectures, retraining their parameters, or changing their anomaly-scoring rules.
+PC²-AD compensates sparse test point clouds using normal training data from the target domain to mitigate sampling-resolution mismatch in 3D anomaly detection. It preserves all original observations and works with existing downstream detectors without modifying or retraining them.
 
 ## Method Overview
 
-PC²-AD consists of three sequential modules: **Target Domain Candidate Generation (TCG)**, **Geometry-Aware Candidate Filtering (GACF)**, and **Local Deviation Consistency Refinement (LDCR)**.
+PC²-AD consists of three sequential modules:
 
-### 1. Target Domain Candidate Generation (TCG)
+- **Target Domain Candidate Generation (TCG):** Adapts a pretrained Grad-PU distance estimator to the target domain and generates an overcomplete candidate pool.
+- **Geometry-Aware Candidate Filtering (GACF):** Selects compensation points using distance constraints, voxel deduplication, and regional budgets.
+- **Local Deviation Consistency Refinement (LDCR):** Refines the selection through same-anchor one-to-one replacement based on local deviations from category-specific normal Feature Banks.
 
-TCG generates an overcomplete candidate pool for sparse test point clouds through two stages:
+The final output concatenates the unchanged input points with the selected compensation points.
 
-- **Target Domain Adaptation (TDA):** Adapts a pretrained Grad-PU distance estimator using normal training point clouds from the target domain. The estimator learns to predict the nearest-neighbor distances between query points and corresponding local reference patches.
-- **Candidate Generation (CG):** Constructs initial candidates through midpoint interpolation and farthest point sampling (FPS), then iteratively optimizes query coordinates using the frozen adapted distance estimator. The generated candidates are merged and sampled through Morton-ordered blockwise FPS to form an overcomplete candidate pool.
+## Data and Checkpoints
 
-The Candidate Generator does not directly regress final XYZ offsets. In the implementation, the distance estimator predicts a non-negative distance for each query point, and formal generation minimizes the predicted distances with respect to query coordinates for ten iterations.
-
-### 2. Geometry-Aware Candidate Filtering (GACF)
-
-GACF selects geometrically plausible and spatially distributed compensation points from the candidate pool.
-
-It combines four operations:
-
-- **Anchor-distance constraints:** Controls the distances between generated candidates and their nearest original observations.
-- **Voxel deduplication:** Suppresses excessive local spatial redundancy.
-- **Region-budgeted allocation:** Allocates compensation points according to the spatial distribution of original observations.
-- **Hierarchical refill:** Progressively selects candidates from strict and relaxed candidate pools to satisfy regional budgets while prioritizing candidate reliability.
-
-GACF produces an initial compensation set and retains unselected candidates as a reserve pool for subsequent refinement.
-
-### 3. Local Deviation Consistency Refinement (LDCR)
-
-LDCR reduces potential interference from newly added points by constraining their local deviation characteristics relative to the original observations.
-
-It consists of two contrastive learning stages:
-
-- **Contrastive Feature Pretraining (CFP):** Learns local feature representations using a shared PointNet encoder, a projection head, and a symmetric InfoNCE objective.
-- **Mean-Shifted Contrastive Fine-Tuning (MSCF):** Incorporates category-specific reference centers into contrastive learning to improve the representation of local deviations relative to normal reference features.
-
-After training, category-specific normal Feature Banks are constructed.
-
-During inference, every original observation serves as an Anchor. LDCR evaluates the local deviation magnitudes of original observations, selected compensation points, and reserve candidates relative to the corresponding category-specific Feature Bank.
-
-Based on global relative rankings and Anchor-referenced deviation differences, LDCR performs conditional one-to-one replacement within the same Anchor. This refinement preserves the compensation budget and the number of points assigned to each Anchor.
-
-### Output
-
-The final compensation points are concatenated with the original test point cloud in its original order.
-
-PC²-AD therefore preserves every original observation without deleting or moving input points. Point provenance information is also recorded to distinguish original observations from newly generated compensation points.
-
-See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for the detailed architecture and [`docs/PIPELINE_WALKTHROUGH_ZH.md`](docs/PIPELINE_WALKTHROUGH_ZH.md) for the code-level Chinese walkthrough.
-
-## Supported Experimental Protocols
-
-PC²-AD supports three dataset configurations:
-
-| Dataset configuration | Sparse-input policy | Output target | Compensation rounds |
-|---|---|---|---:|
-| Anomaly-ShapeNet `pcd` | `floor(class normal-train mean / 4)` | 4 × input count | 1 |
-| Anomaly-ShapeNet `new_pcd` | `floor(class normal-train mean / 4)` | 4 × input count | 1 |
-| Real3D-AD | `floor(original sample count / 4)` | Original per-sample count | 1 |
-
-For the two Anomaly-ShapeNet configurations, the average number of points in normal training point clouds of each category defines the reference resolution.
-
-For Real3D-AD, each test point cloud is downsampled to one-quarter of its original point count.
-
-All configurations target fourfold resolution compensation.
-
-The exact data and output requirements are specified in:
-
-- [`docs/DATA_CONTRACT.md`](docs/DATA_CONTRACT.md)
-- [`docs/OUTPUT_CONTRACT.md`](docs/OUTPUT_CONTRACT.md)
-- [`docs/EXPERIMENT_PROTOCOL.md`](docs/EXPERIMENT_PROTOCOL.md)
-
-## External Resources
-
-### Datasets and Downstream Detectors
-
-The original datasets and third-party downstream anomaly detectors are not included in this Git repository.
-
-Please obtain them from their official sources and comply with their respective licenses and terms of use.
-
-### Released Checkpoints and Data
-
-The released PC²-AD checkpoints and frozen training/evaluation data are available from:
+Download the released assets from:
 
 [Google Drive — PC²-AD Release Assets](https://drive.google.com/drive/folders/1fdvB8n-HRUmFvGrtzsH3YNN8c64ZgkGk?usp=sharing)
 
-The release contains two archives:
+| Archive | Contents |
+|---|---|
+| `checkpoints.tar.gz` | Pretrained and adapted distance estimators, CFP/MSCF checkpoints, category centers, Feature Banks, distance statistics, and thresholds |
+| `data.tar.gz` | Normal training clouds, sparse test inputs, compensated clouds, projected ground-truth labels, FPS indices, and point provenance |
 
-**`checkpoints.tar.gz`**
+Extract both archives into the repository root, producing `checkpoints/` and `data/`.
 
-Contains the trained and adapted model assets required for the three dataset configurations, including:
+Asset mappings and integrity records are provided in [`checkpoints/ASSET_REGISTRY.csv`](checkpoints/ASSET_REGISTRY.csv), [`checkpoints/manifest.csv`](checkpoints/manifest.csv), and [`checkpoints/sha256.txt`](checkpoints/sha256.txt).
 
-- Pretrained and adapted distance estimators.
-- Contrastive feature pretraining and fine-tuning checkpoints.
-- Category-specific feature centers.
-- Normal reference Feature Banks.
-- Distance statistics and normality thresholds.
+The three dataset configurations use independent checkpoints, Feature Banks, plans, and runtime workspaces. Do not mix their assets.
 
-**`data.tar.gz`**
-
-Contains the frozen training and evaluation assets, including:
-
-- Normal training point clouds.
-- Low-resolution test inputs.
-- Resolution-compensated point clouds.
-- Projected point-level ground-truth labels.
-- FPS indices.
-- Point provenance information.
-
-Extract the archives into the repository root. The expected local directories are `checkpoints/` and `data/`.
-
-The asset registry and integrity records are maintained in `checkpoints/ASSET_REGISTRY.csv`.
+Original datasets and third-party downstream detectors are not included in Git. Obtain them from their official sources and follow their respective licenses.
 
 ## Repository Structure
 
-The repository separates implementation code, configuration files, documentation, and local experimental assets.
+| Directory | Purpose |
+|---|---|
+| `approach/data_preparation/` | Data preparation and alignment checks |
+| `approach/train/` | Candidate generator training, contrastive learning, and Feature Bank construction |
+| `approach/generate/` | Candidate generation, geometry filtering, refinement, and scheduling |
+| `configs/` | Training and data preparation configurations |
+| `checkpoints/` | Asset registries and downloaded model assets |
+| `data/` | Audit summaries and local dataset assets |
+| `environments/` | Environment specifications, installation, and verification |
+| `scripts/` | Training launcher and release audit |
+| `docs/` | Architecture, protocols, and experiment records |
+| `results/` | Run registry and local outputs |
 
-### Source and Configuration
-
-```text
-PC2-AD/
-├── approach/
-│   ├── data_preparation/       # Dataset preparation and audits
-│   ├── train/                  # TDA, CFP, and MSCF training
-│   └── generate/               # Formal generation pipeline
-├── checkpoints/
-│   └── ASSET_REGISTRY.csv      # Checkpoint asset registry
-├── configs/                    # Training and data configurations
-├── docs/                       # Contracts, architecture, and status
-├── environments/               # Environment and build guidance
-├── scripts/                    # Training and execution scripts
-├── tests/                      # Contract and regression tests
-└── THIRD_PARTY_NOTICES.md      # Third-party license notices
-```
-
-### Local Assets and Runtime Directories
-
-The following directories contain downloaded assets or locally generated experimental artifacts. Their contents are not necessarily included in the Git repository.
-
-```text
-PC2-AD/
-├── checkpoints/                # Downloaded model checkpoints
-├── data/                       # Datasets and prepared point clouds
-├── results/                    # Generation and evaluation outputs
-└── training_artifacts/         # Intermediate training data and models
-```
-
-## Canonical Data Layout
-
-Original datasets are not committed to this Git repository.
-
-The expected local dataset structure is:
-
-```text
-data/
-├── anomaly_shapenet/
-│   ├── pcd/
-│   │   └── <class>/
-│   └── new_pcd/
-│       └── <class>/
-└── real3d_ad/
-    └── <class>/
-```
-
-Prepared classes contain the relevant subset of the following directories:
-
-```text
-train/
-test_input/
-gt_projected/
-fps_indices/
-test_output/
-is_input_point/
-source_index/
-round_id/
-metadata/
-```
-
-Data preparation does not overwrite the original source datasets.
+Tests are located in `approach/data_preparation/tests/` and `approach/train/tests/`. Local training outputs are stored under `training_artifacts/` and `checkpoints_retrained/`.
 
 ## Environment
 
-The validated PC²-AD workflow uses the following software environment:
+The published `gradpu118fix` environment uses Python 3.8.20, PyTorch 2.0.1, CUDA 11.8, Open3D 0.18.0, and GPU-enabled FAISS. Reference experiments used NVIDIA GeForce RTX 4090 D GPUs.
 
-| Component | Version |
-|---|---|
-| Python | 3.8 |
-| PyTorch | 2.0.1 |
-| CUDA | 11.8 |
-| Open3D | 0.18 |
-| FAISS | GPU-enabled |
+Run the following commands from the repository root.
 
-Other dependencies include NumPy, SciPy, pandas, scikit-learn, PyYAML, h5py, and TensorBoard.
+### Installation
 
-The reference experiments were conducted on a server equipped with NVIDIA GeForce RTX 4090 D GPUs.
+```bash
+bash environments/gradpu118fix/install.sh
+```
 
-Learning-based upsampling baselines may require separate compatible environments. Vendored CUDA extensions must be compiled in the same PyTorch/CUDA environment used for the corresponding training or generation workflow.
+### Verification
 
-Set executable paths explicitly:
+```bash
+conda run -n gradpu118fix \
+  python environments/gradpu118fix/verify.py
+```
+
+Expected final line: `FINAL_STATUS=PASS`.
+
+### Python Executables
+
+For the published Conda environment:
+
+```bash
+export PC2AD_TRAIN_PYTHON="$(conda run -n gradpu118fix which python)"
+export PC2AD_GENERATE_PYTHON="$PC2AD_TRAIN_PYTHON"
+```
+
+Alternatively, set executable paths explicitly:
 
 ```bash
 export PC2AD_GENERATE_PYTHON=/path/to/generation/environment/bin/python
 export PC2AD_TRAIN_PYTHON="$PC2AD_GENERATE_PYTHON"
 ```
 
-See [`environments/README.md`](environments/README.md) for environment setup and build instructions.
-
-## Asset Isolation
-
-Each dataset configuration maintains its own independent assets and execution directories, including:
-
-- Candidate Generator checkpoints.
-- CFP and MSCF checkpoints.
-- Category-specific feature centers and Feature Banks.
-- Distance statistics and normality thresholds.
-- Data preparation plans and metadata.
-- Generation queues, caches, logs, and output directories.
-
-Do not mix assets across:
-
-- `anomaly_shapenet_pcd`
-- `anomaly_shapenet_new_pcd`
-- `real3d_ad`
-
-Registered public assets and their integrity information are listed in `checkpoints/ASSET_REGISTRY.csv` and the corresponding configuration files.
+Environment specifications and dependencies are in [`environments/gradpu118fix/`](environments/gradpu118fix/). Compile CUDA extensions in the environment that will load them.
 
 ## Data Preparation
+
+### Dataset Layout and Protocols
+
+The local dataset roots are:
+
+- `data/anomaly_shapenet/pcd/<class>/`
+- `data/anomaly_shapenet/new_pcd/<class>/`
+- `data/real3d_ad/<class>/`
+
+Prepared classes contain the relevant subset of `train/`, `test_input/`, `gt_projected/`, `fps_indices/`, `test_output/`, `is_input_point/`, `source_index/`, `round_id/`, and `metadata/`.
+
+| Dataset configuration | Sparse-input count | Output target |
+|---|---|---|
+| Anomaly-ShapeNet `pcd` | `floor(class normal-train mean / 4)` | `4 × input count` |
+| Anomaly-ShapeNet `new_pcd` | `floor(class normal-train mean / 4)` | `4 × input count` |
+| Real3D-AD | `floor(original sample count / 4)` | Original per-sample count |
+
+All three configurations use one compensation round. The same FPS indices select input coordinates and their corresponding ground-truth labels.
+
+Source datasets remain unchanged. Plans contain machine-specific absolute paths; rebuild or explicitly relocate them for a new installation.
 
 ### 1. Build an Anomaly-ShapeNet Plan
 
@@ -245,13 +123,11 @@ python -m approach.data_preparation.anomaly_shapenet.build_plan \
   --plan_csv data/plans/anomaly_shapenet_pcd_plan.csv
 ```
 
-For Anomaly-ShapeNet-new, use:
+For Anomaly-ShapeNet-new, use the following option with the corresponding dataset root and plan filename:
 
 ```bash
 --subset new_pcd
 ```
-
-and the corresponding dataset root and plan filename.
 
 ### 2. Build a Real3D-AD Plan
 
@@ -268,17 +144,9 @@ python -m approach.data_preparation.real3d_ad.build_plan \
 python -m unittest approach.data_preparation.tests.test_synthetic -v
 ```
 
-Archived formal preparation audits report:
-
-| Dataset configuration | Prepared test samples |
-|---|---:|
-| Anomaly-ShapeNet `pcd` | 1312/1312 |
-| Anomaly-ShapeNet `new_pcd` | 411/411 |
-| Real3D-AD | 1206/1206 |
-
 ## Training
 
-Use one dataset configuration at a time. The following commands illustrate the training workflow using Anomaly-ShapeNet-new.
+The following workflow uses Anomaly-ShapeNet-new. Train each dataset configuration independently. Replace path placeholders such as `<run>` with the corresponding local run directory before execution.
 
 ### 1. Build Candidate Generator Training Pairs
 
@@ -289,7 +157,7 @@ Use one dataset configuration at a time. The following commands illustrate the t
   --device cuda:0
 ```
 
-This step generates normalized `candidate_1024`/`gt_1024` H5 training pairs.
+This produces normalized `candidate_1024`/`gt_1024` H5 pairs.
 
 ### 2. Train the Candidate Generator
 
@@ -300,20 +168,7 @@ PC2AD_TRAIN_PYTHON="$PC2AD_TRAIN_PYTHON" \
   anomaly_shapenet_new_pcd
 ```
 
-The formal trainer is:
-
-```text
-approach.train.candidate_generator.train
-```
-
-The released configuration uses:
-
-- 90 training epochs.
-- Per-GPU batch size of 8.
-- Adam optimizer with a learning rate of `1e-5`.
-- Automatic mixed precision (AMP).
-- TF32 acceleration.
-- Exact-once, no-padding distributed data parallel (DDP) sampling.
+The launcher invokes `approach.train.candidate_generator.train`. The released configuration uses 90 epochs, Adam with a learning rate of `1e-5`, and a per-GPU batch size of 8.
 
 ### 3. Build Normality Training Patches
 
@@ -326,7 +181,7 @@ The released configuration uses:
   --gpus 0,1,2,3,4
 ```
 
-Normal training point clouds are sparsified and restored using the frozen Candidate Generator. Normalized 1024-point local patches are then constructed for contrastive learning.
+Normal training clouds are sparsified and restored using the frozen Candidate Generator, then converted into normalized 1024-point patches.
 
 ### 4. Contrastive Feature Pretraining (CFP)
 
@@ -338,9 +193,7 @@ CUDA_VISIBLE_DEVICES=0,1,2,3,4 \
   --run_id formal_seed42
 ```
 
-CFP runs for 60 epochs and saves checkpoints at every epoch.
-
-The epoch-50 checkpoint, `epoch_0050.pth`, is retained for subsequent MSCF initialization.
+CFP runs for 60 epochs. Retain `epoch_0050.pth` for MSCF initialization.
 
 ### 5. Mean-Shifted Contrastive Fine-Tuning (MSCF)
 
@@ -354,7 +207,7 @@ CUDA_VISIBLE_DEVICES=0,1,2,3,4 \
   --run_id formal_seed42
 ```
 
-MSCF computes category-specific feature centers and trains for 50 epochs.
+MSCF computes category-specific centers and trains for 50 epochs.
 
 ### 6. Build Category-Specific Feature Banks
 
@@ -368,13 +221,19 @@ MSCF computes category-specific feature centers and trains for 50 epochs.
   --gpus 0,1,2,3,4
 ```
 
-The Feature Bank stores normalized 128-dimensional normal feature projections and two-neighbor cosine-distance statistics.
+Feature Banks store normalized 128-dimensional projections and two-neighbor cosine-distance statistics.
 
-See [`docs/TRAINING_STATUS.md`](docs/TRAINING_STATUS.md) for the audited formal training artifact identities.
+### Additional Data-Builder Validation
 
-## Formal Generation
+The separate builder under `approach/data_preparation/normality_training/` supports `normal_clouds` and `prebuilt_sparse_patches` preparation modes using a frozen Candidate Generator. It is distinct from the training-stage entry in Step 3.
 
-Formal generation uses the dataset-specific generation configuration and an isolated SQLite task queue.
+Its configuration validation command is:
+
+`python -m approach.data_preparation.normality_training.build_normality_data --config configs/normality_data/anomaly_shapenet_pcd.yaml --validate-only`
+
+## Generation
+
+Generation uses dataset-specific resource paths and an isolated SQLite queue. Before running, ensure that the plan, checkpoints, and Feature Bank resources referenced by the generation configuration exist locally. The published runtime configuration uses physical GPUs 0–4.
 
 ### 1. Build the Generation Queue
 
@@ -396,88 +255,38 @@ Formal generation uses the dataset-specific generation configuration and an isol
   --config approach/generate/configs/anomaly_shapenet_new_pcd.json
 ```
 
-Start one persistent worker on each configured physical GPU.
+The scheduler starts one persistent worker per configured physical GPU.
 
-### 3. Generation Procedure
+## Output and Evaluation
 
-Formal generation uses:
+The output preserves the original input as an unchanged prefix and appends compensation points. Provenance arrays distinguish the two groups:
 
-- Deterministic Morton-block FPS.
-- 1024-point candidate patches.
-- Ten gradient-based query-coordinate refinement steps.
-- Geometry-aware exact-count candidate selection.
-- Anchor-referenced one-to-one normality replacement.
+| Field | Original input points | Added points |
+|---|---|---|
+| `is_input_point` | `1` | `0` |
+| `round_id` | `0` | `1` |
+| `source_index` | Local input indices | `-1` |
 
-Formal generation has been audited as complete for all 2,929 samples across the three dataset configurations.
+- **Object-level inference:** Use all points in `test_output`.
+- **Point-level evaluation:** Evaluate only original observations, selected by `is_input_point == 1`, against `gt_projected`.
 
-See [`docs/GENERATION_STATUS.md`](docs/GENERATION_STATUS.md) for the detailed generation records.
+See the [output contract](docs/OUTPUT_CONTRACT.md) for details.
 
-## Output Contract
+## Documentation
 
-For an upsampled sample with `N` original input points, the output must satisfy:
-
-```python
-test_output[0:N] == test_input
-
-is_input_point[0:N] == 1
-round_id[0:N] == 0
-source_index[0:N] == 0..N-1
-
-is_input_point[N:] == 0
-round_id[N:] == 1
-source_index[N:] == -1
-```
-
-The output therefore contains the complete original input as an unchanged prefix, followed by the newly generated compensation points.
-
-The evaluation protocol uses:
-
-- **Object-level inference:** All points in `test_output` participate in downstream anomaly detection.
-- **Point-level evaluation:** Only original observed points, identified by `is_input_point == 1`, are evaluated against `gt_projected`.
-
-This separation ensures that point-level evaluation remains aligned with the original observations and their projected ground-truth labels.
-
-See [`docs/OUTPUT_CONTRACT.md`](docs/OUTPUT_CONTRACT.md) for the complete output specification.
-
-## Reproducibility and Experiment Records
-
-The repository includes documentation and audit records for the major experimental stages:
-
-- [`docs/DATA_PREPARATION_STATUS.md`](docs/DATA_PREPARATION_STATUS.md)
-- [`docs/TRAINING_STATUS.md`](docs/TRAINING_STATUS.md)
-- [`docs/GENERATION_STATUS.md`](docs/GENERATION_STATUS.md)
-- [`docs/TASK_STATUS.md`](docs/TASK_STATUS.md)
-- [`docs/RELEASE_CHECKLIST.md`](docs/RELEASE_CHECKLIST.md)
-
-These records document data preparation, training artifacts, formal generation, and release verification.
-
-## Release Hygiene
-
-Before publishing the repository:
-
-- Do not include machine-specific build products.
-- Exclude `__pycache__` directories.
-- Exclude smoke-test outputs.
-- Exclude local training workspaces.
-- Exclude local generation and evaluation result workspaces.
-- Exclude migration backups.
-- Exclude ABI-specific compiled extensions.
-- Preserve the integrity records for released model assets.
-- Do not run destructive cleanup commands on a dirty worktree.
-
-Follow [`docs/RELEASE_CHECKLIST.md`](docs/RELEASE_CHECKLIST.md) and the release audit before preparing a public release.
-
-Every redistributed third-party component must retain its upstream license and copyright notices. Confirm the applicable license evidence before redistributing vendored code.
-
-See [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
+- [Architecture and execution entry points](docs/ARCHITECTURE.md)
+- [Code-level walkthrough in Chinese](docs/PIPELINE_WALKTHROUGH_ZH.md)
+- [Data contract](docs/DATA_CONTRACT.md) and [experiment protocol](docs/EXPERIMENT_PROTOCOL.md)
+- [Data preparation records](docs/DATA_PREPARATION_STATUS.md)
+- [Training records](docs/TRAINING_STATUS.md)
+- [Generation records](docs/GENERATION_STATUS.md)
+- [Checkpoint mapping](checkpoints/artifact_mapping.md)
+- [Release checklist](docs/RELEASE_CHECKLIST.md)
 
 ## License
 
-Repository-original PC²-AD code is released under the repository-level license.
-
-Vendored third-party components retain their respective upstream licenses and notices. Please refer to the corresponding license files and [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
+Repository-original code is released under the [Apache License 2.0](LICENSE). Vendored third-party components retain their upstream licenses; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ## Citation
 
 Citation information will be added after publication.
-
